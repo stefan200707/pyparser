@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Telegram Admin</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .msg { border-bottom: 1px solid #ddd; padding: 10px; }
+        .label { font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<h1>Telegram Messages</h1>
+
+{% for m in messages %}
+<div class="msg">
+    <div><b>ID:</b> {{ m[0] }} | <b>Chat:</b> {{ m[1] }}</div>
+    <div>{{ m[2] }}</div>
+    <div class="label">Label: {{ m[3] or "—" }}</div>
+
+    <form method="post" action="/label">
+        <input type="hidden" name="message_id" value="{{ m[0] }}">
+        <select name="label">
+            <option value="frontend">frontend</option>
+            <option value="backend">backend</option>
+            <option value="design">design</option>
+        </select>
+        <button type="submit">Сохранить</button>
+    </form>
+</div>
+{% endfor %}
+
+</body>
+</html>
