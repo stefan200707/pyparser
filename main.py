@@ -5,7 +5,6 @@ from telethon.events import NewMessage
 from db import init_db, save_message, mark_processed
 from classifier import classify
 
-# пробуем подключить ML, но НЕ ОБЯЗАТЕЛЬНО
 try:
     from ml.predict import predict
     ML_AVAILABLE = True
@@ -18,22 +17,20 @@ api_id = 0
 api_hash = ""
 
 ALLOWED_CHATS = {
-    5232849115,   # Web Dev Chat
-    -1001349049436,   # Freelance Requests
+    5232849115,   
+    -1001349049436,   
 }
 
 SESSION_NAME = "session"
 
 ML_CONFIDENCE_THRESHOLD = 0.6
 
-# ==============================
 
 client = TelegramClient(SESSION_NAME, api_id, api_hash)
 
 
 @client.on(events.NewMessage)
 async def handler(event: NewMessage.Event):
-    # 1. фильтрация чатов
     if event.chat_id not in ALLOWED_CHATS:
         return
 
