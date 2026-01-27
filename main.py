@@ -14,8 +14,8 @@ except Exception:
 
 # ========= НАСТРОЙКИ =========
 
-api_id = 36694672
-api_hash = "a2704b2f745031271561e97b52c21cef"
+api_id = 0
+api_hash = ""
 
 ALLOWED_CHATS = {
     5232849115,   # Web Dev Chat
