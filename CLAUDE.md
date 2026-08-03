@@ -1,0 +1,78 @@
+# CLAUDE.md
+
+Проект: Parser (GitHub: stefan200707/pyparser).
+
+# Обзор репозитория для CLAUDE.md
+
+## Назначение проекта
+Telegram Order Parser Bot — система сбора, хранения и классификации сообщений из Telegram-чатов. Пайплайн: Telegram → Parser → Database → Classifier → Admin Panel → ML Model. Бот-юзербот (Telethon) слушает сообщения в заданных чатах, сохраняет их в SQLite, классифицирует по темам (frontend / backend / design) через rule-based правила с fallback на ML-модель (TF-IDF + LogisticRegression), а веб-админка на FastAPI позволяет просматривать и вручную размечать сообщения для дальнейшего дообучения модели.
+
+## Стек
+- **Язык:** Python
+- **Telegram-клиент:** Telethon (userbot, `TelegramClient` + `events.NewMessage`)
+- **Веб-фреймворк админки:** FastAPI + Jinja2 (шаблон `admin/templates/index.html`), запуск через Uvicorn
+- **База данных:** SQLite (`sqlite3`, файл `messages.db`)
+- **ML:** scikit-learn (`TfidfVectorizer`, `LogisticRegression`, `Pipeline`), сериализация модели через `joblib` (`ml/model.pkl`)
+- Зависимости не зафиксированы в файле (нет `requirements.txt`/`pyproject.toml`), устанавливаются вручную (см. readme.md): `telethon fastapi uvicorn jinja2 scikit-learn joblib`
+
+## Структура каталогов
+```
+.
+├── main.py               # Telegram userbot: приём сообщений, сохранение, классификация (rules → ML)
+├── db.py                 # Слой работы с SQLite (init_db, save_message, mark_processed, get_messages, update_label)
+├── classifier.py         # Rule-based классификатор по regex (frontend/backend/design)
+├── messages.db           # SQLite база данных сообщений
+├── session.session       # Файл сессии Telethon
+├── ml/
+│   ├── train.py           # Обучение пайплайна TF-IDF + LogisticRegression, сохранение в model.pkl
+│   ├── predict.py         # Загрузка модели и предсказание метки с вероятностью
+│   └── model.pkl          # Обученная ML-модель
+├── admin/
+│   ├── app.py              # FastAPI-приложение: список сообщений, форма ручной разметки (/label)
+│   ├── messages.db         # Отдельная копия БД (используется при запуске админки из каталога admin)
+│   └── templates/
+│       └── index.html      # HTML-шаблон админ-панели
+└── readme.md              # Основная документация проекта (на русском)
+```
+Каталоги `__pycache__` и `ml/__pycache__`, `admin/__pycache__` — скомпилированные `.pyc`, в репозиторий попали случайно (кэш Python).
+
+## Команды сборки/тестов/линтера
+Автоматических тестов, линтеров, CI-конфигураций и файлов сборки в репозитории **нет**. Зафиксированы только команды запуска из `readme.md`:
+
+- Создание окружения:
+  ```bash
+  python -m venv .venv
+  source .venv/bin/activate
+  ```
+- Установка зависимостей:
+  ```bash
+  pip install telethon fastapi uvicorn jinja2 scikit-learn joblib
+  ```
+- Запуск бота:
+  ```bash
+  python main.py
+  ```
+- Запуск админки:
+  ```bash
+  cd admin
+  uvicorn app:app --reload
+  ```
+- Обучение ML-модели (после накопления ≥10 размеченных сообщений — фактическая проверка в `ml/train.py`, в readme указано минимум 20):
+  ```bash
+  python ml/train.py
+  ```
+- Прямой доступ к БД: `sqlite3 messages.db`
+
+Перед первым запуском бота нужно вручную вписать `api_id`/`api_hash` (Telegram API) в `main.py` — сейчас там заглушки (`api_id = 0`, `api_hash = ""`).
+
+## Конвенции кода
+- Код и комментарии — смесь английского (идентификаторы) и русского (комментарии, print-сообщения с эмодзи: 📏 RULE, 🤖 ML, ❔ NO LABEL).
+- Простая процедурная структура без классов, без типизации через `mypy`/`pydantic`; используются point-free функции с прямыми SQL-запросами через `sqlite3`.
+- Форматирование — обычный PEP 8-подобный стиль, но нет конфигурации `black`/`flake8`/`ruff`.
+- Модуль `db.py` вычисляет путь к БД через `BASE_DIR = os.path.dirname(os.path.abspath(__file__))`, тогда как `ml/train.py` и `ml/predict.py` используют относительные пути (`"../messages.db"`, `"ml/model.pkl"`) — это создаёт зависимость от текущей рабочей директории при запуске.
+- Секретные данные (`api_id`, `api_hash`) хранятся прямо в исходном коде `main.py`, а не в переменных окружения/`.env`.
+- В БД `messages.db` присутствуют две копии (в корне и в `admin/`) — обратить внимание при доработке, единый источник данных не гарантирован.
+
+---
+
+При каждом изменении проекта — изменять и дополнять CLAUDE.md.
