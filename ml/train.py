@@ -1,11 +1,16 @@
 import sqlite3
+from pathlib import Path
+
 import joblib
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
-DB_NAME = "../messages.db"
+# Пути резолвятся от корня репозитория, независимо от текущей рабочей директории.
+BASE_DIR = Path(__file__).resolve().parent.parent
+DB_NAME = str(BASE_DIR / "messages.db")
+MODEL_PATH = BASE_DIR / "ml" / "model.pkl"
 
 def load_data():
     conn = sqlite3.connect(DB_NAME)
@@ -47,7 +52,7 @@ def train():
 
     pipeline.fit(texts, labels)
 
-    joblib.dump(pipeline, "model.pkl")
+    joblib.dump(pipeline, MODEL_PATH)
     print("✅ Модель обучена и сохранена")
 
 
