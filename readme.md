@@ -48,10 +48,27 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-Установить зависимости:
+Установить зависимости (зафиксированы в `requirements.txt`):
 
 ```bash
-pip install telethon fastapi uvicorn jinja2 scikit-learn joblib
+pip install -r requirements.txt
+```
+
+---
+
+## ✅ Тесты
+
+Тесты (pytest) лежат в каталоге `tests/`. Запуск:
+
+```bash
+pytest -q
+```
+
+Полную проверку (создание окружения, установка зависимостей и прогон тестов)
+можно выполнить одной командой:
+
+```bash
+./.workflow-ai/verify.sh
 ```
 
 ---
