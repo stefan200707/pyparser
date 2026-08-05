@@ -50,7 +50,8 @@ async def handler(event: NewMessage.Event):
         "date": event.date.isoformat() if event.date else None,
     }
 
-    save_message(data)
+    # синхронный sqlite3 не должен блокировать event loop — выносим в поток
+    await asyncio.to_thread(save_message, data)
 
     # ==========================
     # 3. RULE-BASED (главный)
@@ -60,7 +61,8 @@ async def handler(event: NewMessage.Event):
     if rule_labels:
         label = rule_labels[0]
 
-        mark_processed(
+        await asyncio.to_thread(
+            mark_processed,
             chat_id=event.chat_id,
             message_id=event.message.id,
             label=label
@@ -77,7 +79,8 @@ async def handler(event: NewMessage.Event):
             label, confidence = predict(text)
 
             if confidence >= ML_CONFIDENCE_THRESHOLD:
-                mark_processed(
+                await asyncio.to_thread(
+                    mark_processed,
                     chat_id=event.chat_id,
                     message_id=event.message.id,
                     label=label

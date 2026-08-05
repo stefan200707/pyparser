@@ -1,6 +1,10 @@
+from pathlib import Path
+
 import joblib
 
-MODEL_PATH = "ml/model.pkl"
+# Тот же абсолютный путь, что использует ml/train.py при сохранении модели,
+# независимо от текущей рабочей директории.
+MODEL_PATH = Path(__file__).resolve().parent / "model.pkl"
 
 _model = None
 

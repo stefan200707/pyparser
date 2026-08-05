@@ -1,0 +1,9 @@
+telethon
+fastapi
+uvicorn
+jinja2
+scikit-learn
+joblib
+
+# dev
+pytest

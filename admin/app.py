@@ -1,14 +1,21 @@
+from pathlib import Path
+
 from fastapi import FastAPI, Request, Form
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 import sys
-sys.path.append("..")
+
+BASE_DIR = Path(__file__).resolve().parent
+REPO_ROOT = BASE_DIR.parent
+# импорт корневого db.py независимо от CWD
+sys.path.append(str(REPO_ROOT))
 
 from db import get_messages, update_label
 
 app = FastAPI()
-templates = Jinja2Templates(directory="templates")
+# шаблоны резолвятся от каталога admin/, независимо от CWD
+templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 
 @app.get("/", response_class=HTMLResponse)
